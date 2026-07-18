@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohamed Elgawish — Data Analyst for Machine Learning</title>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #141b22;
+    --panel-border: #1f2933;
+    --ink: #dbe4e8;
+    --ink-dim: #8b98a1;
+    --signal: #ffb454;   /* amber - flags/alerts, forensics */
+    --cluster: #63c9c2;  /* teal - clustering/segmentation */
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--signal);color:#0d1117;}
+
+  a{color:inherit;text-decoration:none;}
+
+  /* background scanline texture */
+  body::before{
+    content:'';
+    position:fixed;inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .wrap{max-width:920px;margin:0 auto;padding:0 28px;position:relative;z-index:2;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;
+    background:rgba(13,17,23,0.85);
+    backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--panel-border);
+    z-index:10;
+  }
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px;}
+  .logo{font-family:var(--mono);font-size:14px;color:var(--cluster);letter-spacing:0.5px;}
+  .logo span{color:var(--ink-dim);}
+  .navlinks{display:flex;gap:28px;font-family:var(--mono);font-size:13px;color:var(--ink-dim);}
+  .navlinks a:hover{color:var(--signal);}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    padding:110px 0 90px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--signal);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:8px;height:8px;
+    background:var(--signal);
+    border-radius:50%;
+    box-shadow:0 0 0 4px rgba(255,180,84,0.15);
+  }
+  h1.name{
+    font-size:clamp(40px, 7vw, 68px);
+    font-weight:700;
+    letter-spacing:-1.5px;
+    line-height:1.02;
+    color:#fff;
+  }
+  .role{
+    font-family:var(--mono);
+    font-size:18px;
+    color:var(--cluster);
+    margin-top:14px;
+    letter-spacing:0.3px;
+  }
+  .tagline{
+    max-width:560px;
+    margin-top:26px;
+    color:var(--ink-dim);
+    font-size:16px;
+  }
+  .hero-meta{
+    display:flex;gap:36px;
+    margin-top:48px;
+    flex-wrap:wrap;
+  }
+  .hero-meta div{font-family:var(--mono);font-size:12px;color:var(--ink-dim);}
+  .hero-meta strong{display:block;color:var(--ink);font-size:20px;font-family:var(--sans);font-weight:700;margin-bottom:2px;}
+
+  /* signature element: node graph representing clusters/segmentation */
+  .node-field{
+    position:absolute;
+    right:-40px; top:60px;
+    width:360px;height:360px;
+    opacity:0.9;
+    pointer-events:none;
+  }
+  @media (max-width: 860px){ .node-field{display:none;} }
+
+  section{padding:70px 0;border-top:1px solid var(--panel-border);}
+  .section-label{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-dim);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  h2.section-title{
+    font-size:clamp(26px,4vw,34px);
+    font-weight:700;
+    color:#fff;
+    margin-bottom:36px;
+    letter-spacing:-0.5px;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-text{max-width:680px;color:var(--ink-dim);font-size:16px;}
+  .about-text strong{color:var(--ink);}
+  .skill-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;}
+  .skill-tags span{
+    font-family:var(--mono);font-size:12.5px;
+    color:var(--cluster);
+    border:1px solid rgba(99,201,194,0.35);
+    background:rgba(99,201,194,0.06);
+    padding:6px 12px;border-radius:4px;
+  }
+
+  /* ---------- PROJECTS ---------- */
+  .project{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:36px;
+    margin-bottom:28px;
+    position:relative;
+    transition:border-color 0.25s ease, transform 0.25s ease;
+  }
+  .project:hover{
+    border-color:rgba(255,180,84,0.4);
+    transform:translateY(-3px);
+  }
+  .project-tag{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--signal);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    display:inline-block;
+    border:1px solid rgba(255,180,84,0.35);
+    padding:3px 10px;
+    border-radius:20px;
+  }
+  .project h3{
+    font-size:22px;
+    color:#fff;
+    margin-bottom:12px;
+    font-weight:700;
+    letter-spacing:-0.3px;
+  }
+  .project p.desc{color:var(--ink-dim);font-size:15px;margin-bottom:20px;}
+  .project ul.highlights{
+    list-style:none;
+    margin-bottom:22px;
+  }
+  .project ul.highlights li{
+    font-size:14.5px;
+    color:var(--ink);
+    padding-left:20px;
+    position:relative;
+    margin-bottom:9px;
+  }
+  .project ul.highlights li::before{
+    content:'▸';
+    position:absolute;left:0;
+    color:var(--cluster);
+  }
+  .stack{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+  .stack span{
+    font-family:var(--mono);font-size:11.5px;
+    color:var(--ink-dim);
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--panel-border);
+    padding:4px 10px;border-radius:4px;
+  }
+  .project-link{
+    font-family:var(--mono);font-size:13px;
+    color:var(--cluster);
+    display:inline-flex;align-items:center;gap:6px;
+    border-bottom:1px solid transparent;
+  }
+  .project-link:hover{border-bottom-color:var(--cluster);}
+
+  /* ---------- CONTACT ---------- */
+  .contact-grid{
+    display:flex;flex-wrap:wrap;gap:20px;
+    margin-top:8px;
+  }
+  .contact-card{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:24px 28px;
+    flex:1;
+    min-width:220px;
+  }
+  .contact-card .label{
+    font-family:var(--mono);font-size:11px;
+    color:var(--ink-dim);letter-spacing:1.5px;
+    text-transform:uppercase;margin-bottom:10px;
+  }
+  .contact-card .value{
+    font-size:18px;font-weight:600;color:#fff;
+  }
+  .contact-card:hover{border-color:rgba(255,180,84,0.4);}
+
+  /* ---------- EDUCATION ---------- */
+  .edu-card{
+    display:flex;
+    gap:28px;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:30px 32px;
+    align-items:flex-start;
+  }
+  .edu-mark{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--signal);
+    border:1px solid rgba(255,180,84,0.35);
+    padding:6px 10px;
+    border-radius:6px;
+    white-space:nowrap;
+    margin-top:2px;
+  }
+  .edu-card h3{font-size:19px;color:#fff;margin-bottom:6px;font-weight:700;}
+  .edu-card .school{color:var(--cluster);font-family:var(--mono);font-size:13.5px;margin-bottom:10px;}
+  .edu-card .edu-desc{color:var(--ink-dim);font-size:14.5px;max-width:560px;}
+
+  /* ---------- WORKFLOW ---------- */
+  .workflow{
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .wf-step{
+    display:flex;
+    gap:24px;
+    padding:22px 0;
+    border-top:1px solid var(--panel-border);
+    position:relative;
+  }
+  .wf-step:first-child{border-top:none;}
+  .wf-index{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--bg);
+    background:var(--cluster);
+    width:32px;height:32px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    font-weight:700;
+    margin-top:2px;
+  }
+  .wf-step:nth-child(even) .wf-index{background:var(--signal);}
+  .wf-content h3{font-size:17px;color:#fff;margin-bottom:6px;font-weight:700;}
+  .wf-content p{color:var(--ink-dim);font-size:14.5px;max-width:600px;}
+
+  /* ---------- EXPERIENCE ---------- */
+  .exp-card{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:30px 32px;
+    margin-bottom:20px;
+  }
+  .exp-card .exp-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    flex-wrap:wrap;gap:8px;
+    margin-bottom:14px;
+  }
+  .exp-card h3{font-size:18px;color:#fff;font-weight:700;}
+  .exp-card .exp-period{font-family:var(--mono);font-size:12px;color:var(--ink-dim);}
+  .exp-card ul{list-style:none;}
+  .exp-card ul li{
+    font-size:14.5px;color:var(--ink-dim);
+    padding-left:20px;position:relative;margin-bottom:9px;
+  }
+  .exp-card ul li::before{
+    content:'▸';position:absolute;left:0;color:var(--signal);
+  }
+  .exp-card ul li strong{color:var(--ink);}
+
+  footer{
+    padding:36px 0 60px;
+    text-align:center;
+    color:var(--ink-dim);
+    font-family:var(--mono);
+    font-size:12px;
+  }
+
+  @media (max-width: 600px){
+    header.hero{padding:80px 0 60px;}
+    .project{padding:26px;}
+    .hero-meta{gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">M<span>_</span>ELGAWISH</div>
+    <div class="navlinks">
+      <a href="javascript:void(0)" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">About</a>
+      <a href="javascript:void(0)" onclick="document.getElementById('education').scrollIntoView({behavior:'smooth'})">Education</a>
+      <a href="javascript:void(0)" onclick="document.getElementById('experience').scrollIntoView({behavior:'smooth'})">Experience</a>
+      <a href="javascript:void(0)" onclick="document.getElementById('workflow').scrollIntoView({behavior:'smooth'})">Workflow</a>
+      <a href="javascript:void(0)" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">Projects</a>
+      <a href="javascript:void(0)" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Available for opportunities</div>
+    <h1 class="name">Mohamed Elgawish</h1>
+    <div class="role">Data Analyst — Machine Learning</div>
+    <p class="tagline">I turn raw, messy data — memory dumps, transaction logs, whatever the source — into models and segments that people can actually act on.</p>
+
+    <div class="hero-meta">
+      <div><strong>2</strong>Featured ML projects</div>
+      <div><strong>540K+</strong>Records analyzed (retail dataset)</div>
+      <div><strong>Python</strong>Core toolkit</div>
+    </div>
+  </div>
+
+  <svg class="node-field" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#63c9c2" stroke-width="1" opacity="0.35">
+      <line x1="60" y1="80" x2="130" y2="140"/>
+      <line x1="130" y1="140" x2="110" y2="220"/>
+      <line x1="130" y1="140" x2="210" y2="120"/>
+      <line x1="210" y1="120" x2="270" y2="180"/>
+      <line x1="110" y1="220" x2="180" y2="270"/>
+      <line x1="210" y1="120" x2="180" y2="60"/>
+      <line x1="270" y1="180" x2="320" y2="230"/>
+      <line x1="180" y1="270" x2="250" y2="300"/>
+    </g>
+    <g>
+      <circle cx="60" cy="80" r="5" fill="#ffb454"/>
+      <circle cx="130" cy="140" r="7" fill="#63c9c2"/>
+      <circle cx="110" cy="220" r="5" fill="#63c9c2"/>
+      <circle cx="210" cy="120" r="6" fill="#63c9c2"/>
+      <circle cx="270" cy="180" r="5" fill="#ffb454"/>
+      <circle cx="180" cy="270" r="6" fill="#63c9c2"/>
+      <circle cx="180" cy="60" r="4" fill="#63c9c2"/>
+      <circle cx="320" cy="230" r="4" fill="#ffb454"/>
+      <circle cx="250" cy="300" r="5" fill="#63c9c2"/>
+    </g>
+  </svg>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <div class="section-label">01 — About</div>
+    <h2 class="section-title">Approach</h2>
+    <p class="about-text">
+      I work as a <strong>data analyst first, ML practitioner second</strong> — before trusting any model's output,
+      I want to understand why a feature actually separates the classes or clusters. That means careful data cleaning
+      with documented decisions, exploratory analysis that surfaces real business or security insight, and only then,
+      modeling — validated with cross-validation and evaluated against the metric that actually matters for the problem
+      (like recall for a malware detector, where a missed threat is far costlier than a false alarm).
+    </p>
+    <div class="skill-tags">
+      <span>pandas</span>
+      <span>scikit-learn</span>
+      <span>numpy</span>
+      <span>K-Means / Clustering</span>
+      <span>Random Forest</span>
+      <span>Logistic Regression</span>
+      <span>EDA</span>
+      <span>Feature Engineering</span>
+      <span>matplotlib / seaborn</span>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <div class="section-label">02 — Education</div>
+    <h2 class="section-title">Education</h2>
+    <div class="edu-card">
+      <div class="edu-mark">2023 — Present</div>
+      <div>
+        <h3>B.Sc. Computer Science</h3>
+        <div class="school">Alexandria National University — 3rd Year</div>
+        <p class="edu-desc">Specializing in Intelligent Systems, with a focus on machine learning, data analysis, and applied AI — the foundation behind the project workflow and case studies on this page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="section-label">03 — Experience</div>
+    <h2 class="section-title">Practical Experience</h2>
+    <div class="exp-card">
+      <div class="exp-head">
+        <h3>Independent Data Analysis &amp; ML Projects</h3>
+        <div class="exp-period">Self-directed · Ongoing</div>
+      </div>
+      <ul>
+        <li><strong>End-to-end project delivery</strong> — taken real, messy public datasets from raw files through cleaning, EDA, modeling, and to a final set of recommendations, on my own initiative.</li>
+        <li><strong>Applied the full ML workflow repeatedly</strong> — comfortable with the sequence of steps (cleaning → EDA → feature engineering → modeling → validation) because I've run it multiple times, not just studied it in theory.</li>
+        <li><strong>Worked with real-world data problems</strong> — missing values, duplicate records, inconsistent labels, and imbalanced classes, and made documented decisions about how to handle each.</li>
+        <li><strong>Comfortable with core tools</strong> — pandas, numpy, scikit-learn, matplotlib/seaborn, and Jupyter notebooks, used consistently across projects.</li>
+      </ul>
+    </div>
+    <p class="about-text" style="margin-top:6px;">
+      I haven't worked in a professional team environment yet, so I'm looking for that opportunity — but I bring real, repeated hands-on practice with the process, and I pick up new tools and domains quickly.
+    </p>
+  </div>
+</section>
+
+<section id="workflow">
+  <div class="wrap">
+    <div class="section-label">04 — Process</div>
+    <h2 class="section-title">How I Work</h2>
+    <div class="workflow">
+      <div class="wf-step">
+        <div class="wf-index">1</div>
+        <div class="wf-content">
+          <h3>Understand the problem</h3>
+          <p>Before touching data, I define what question actually needs answering and which metric matters most for that problem — e.g. recall over accuracy when missing a malware sample is far costlier than a false alarm.</p>
+        </div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-index">2</div>
+        <div class="wf-content">
+          <h3>Data cleaning</h3>
+          <p>Handle missing values, duplicates, and invalid rows — but every decision is deliberate, not automatic. Sometimes duplicates are kept because they represent genuinely different real-world cases.</p>
+        </div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-index">3</div>
+        <div class="wf-content">
+          <h3>Exploratory data analysis (EDA)</h3>
+          <p>Visualize distributions and relationships to surface real, actionable insight — not just charts for their own sake — before any model is trained.</p>
+        </div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-index">4</div>
+        <div class="wf-content">
+          <h3>Feature engineering</h3>
+          <p>Build the features that actually carry signal (e.g. RFM metrics for customer segmentation, or memory-injection artifacts for malware detection), then scale/transform them appropriately.</p>
+        </div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-index">5</div>
+        <div class="wf-content">
+          <h3>Choose and train the model</h3>
+          <p>Test multiple candidate models suited to the problem type (e.g. Random Forest vs. Logistic Regression for classification, K-Means vs. Agglomerative for clustering), rather than defaulting to one.</p>
+        </div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-index">6</div>
+        <div class="wf-content">
+          <h3>Validate</h3>
+          <p>Cross-validation, Elbow method, Silhouette score — whatever check fits the model type — to make sure results generalize instead of overfitting to one split.</p>
+        </div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-index">7</div>
+        <div class="wf-content">
+          <h3>Translate results into action</h3>
+          <p>A model is only useful if it changes a decision — so every project ends with concrete recommendations, whether that's SOC triage steps or a customer win-back campaign.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="section-label">05 — Selected Work</div>
+    <h2 class="section-title">Projects</h2>
+
+    <div class="project">
+      <span class="project-tag">Cybersecurity · ML Classification</span>
+      <h3>Malware Detection via Memory Forensics</h3>
+      <p class="desc">
+        A capstone project that classifies malware directly from memory-forensics artifacts — the same kind of
+        features a SOC analyst would pull from a process memory dump using the Volatility framework.
+      </p>
+      <ul class="highlights">
+        <li>Built on the CIC-MalMem-2022 dataset, using injection, DLL-hiding, and process-hiding artifacts as features</li>
+        <li>Compared Random Forest vs. Logistic Regression, optimizing for recall on the malware class</li>
+        <li>Used IQR-based outlier analysis to separate genuine malicious behavior from data-collection glitches</li>
+        <li>Distilled a reduced 10-feature model as a lighter, more explainable production alternative</li>
+        <li>Translated results into concrete SOC triage recommendations</li>
+      </ul>
+      <div class="stack">
+        <span>pandas</span><span>numpy</span><span>scikit-learn</span><span>matplotlib</span><span>joblib</span><span>kagglehub</span>
+      </div>
+      <a class="project-link" href="https://github.com/mohamedelgawish511-bot/malware-detection-memory-forensics" target="_blank">View repository →</a>
+    </div>
+
+    <div class="project">
+      <span class="project-tag">Customer Analytics · Unsupervised ML</span>
+      <h3>Online Retail Customer Segmentation</h3>
+      <p class="desc">
+        EDA and unsupervised learning (RFM + K-Means) on ~540K UK retail transactions, turning raw transaction
+        logs into customer segments that marketing and sales can act on differently.
+      </p>
+      <ul class="highlights">
+        <li>Cleaned real-world transaction data: handled missing customer IDs, netted cancellations into revenue, removed invalid rows</li>
+        <li>Engineered RFM (Recency, Frequency, Monetary) features per customer after log-transform + scaling</li>
+        <li>Validated cluster count with the Elbow method, Silhouette score, and cross-checked against Agglomerative clustering</li>
+        <li>Visualized clusters in 2D via PCA and profiled segments (Champions, Loyal, At Risk, Lost)</li>
+        <li>Delivered 10 documented business insights covering seasonality, geography, and basket behavior</li>
+      </ul>
+      <div class="stack">
+        <span>pandas</span><span>numpy</span><span>scikit-learn</span><span>seaborn</span><span>scipy</span><span>PCA</span><span>K-Means</span>
+      </div>
+      <a class="project-link" href="https://github.com/mohamedelgawish511-bot/online-retail-segmentation" target="_blank">View repository →</a>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="section-label">06 — Get in touch</div>
+    <h2 class="section-title">Contact</h2>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="label">Phone</div>
+        <div class="value">01065363683</div>
+      </div>
+      <div class="contact-card">
+        <div class="label">Email</div>
+        <div class="value" style="font-size:16px;">mohamedelgawish511@gmail.com</div>
+      </div>
+      <div class="contact-card">
+        <div class="label">GitHub</div>
+        <div class="value" style="font-size:16px;">mohamedelgawish511-bot</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Mohamed Elgawish — Data Analyst for Machine Learning
+</footer>
+
+</body>
+</html>
